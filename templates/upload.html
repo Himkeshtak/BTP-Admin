@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Upload New Dataset Entry</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="video" class="form-label">Video File</label>
+                        <input class="form-control" type="file" id="video" name="video" accept="video/*" required>
+                        <div class="form-text">Select the video file to upload.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="hb_value" class="form-label">Haemoglobin Value (g/dL)</label>
+                        <input type="number" step="0.1" class="form-control" id="hb_value" name="hb_value" placeholder="e.g., 14.5" required>
+                        <div class="form-text">Enter the corresponding haemoglobin value for this video.</div>
+                    </div>
+
+                    <hr>
+                    <h5 class="mt-4">Optional Metadata</h5>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="age" class="form-label">Age</label>
+                            <input type="number" class="form-control" id="age" name="age" placeholder="e.g., 35">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select class="form-select" id="gender" name="gender">
+                                <option value="" selected>Select...</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="ethnicity" class="form-label">Ethnicity</label>
+                            <select class="form-select" id="ethnicity" name="ethnicity">
+                                <option value="" selected>Select...</option>
+                                <option value="Caucasian">Caucasian</option>
+                                <option value="African">African</option>
+                                <option value="Asian">Asian</option>
+                                <option value="Hispanic">Hispanic</option>
+                                <option value="Middle Eastern">Middle Eastern</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-3">Upload and Save</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

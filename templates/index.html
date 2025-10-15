@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="px-4 py-5 my-5 text-center">
+    <h1 class="display-5 fw-bold">Admin Dashboard</h1>
+    <div class="col-lg-6 mx-auto">
+        <p class="lead mb-4">Manage the haemoglobin video dataset. You can upload new video data with its corresponding label or view the existing dataset stored in Supabase.</p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg px-4 gap-3">Create Dataset Entry</a>
+            <a href="{{ url_for('view_data') }}" class="btn btn-outline-secondary btn-lg px-4">View Dataset</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
