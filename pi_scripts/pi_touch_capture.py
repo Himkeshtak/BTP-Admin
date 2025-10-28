@@ -37,6 +37,9 @@ import signal
 import tempfile
 import requests
 import logging
+from dotenv import load_dotenv
+
+load_dotenv()
 
 try:
     # RPi.GPIO is available on Raspberry Pi. If testing on non-Pi, you can mock this.
