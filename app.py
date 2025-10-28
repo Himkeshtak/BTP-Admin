@@ -1,8 +1,9 @@
 import os
 import time
-# --- ADD THESE IMPORTS ---
+import threading
+import io
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, Response
 # -------------------------
 from dotenv import load_dotenv
 from supabase import create_client, Client
@@ -25,6 +26,11 @@ key: str = os.environ.get("SUPABASE_KEY")
 supabase: Client = create_client(url, key)
 
 VIDEO_BUCKET_NAME = "videos"
+
+# --- CAMERA FRAME BUFFER (thread-safe) ---
+frame_lock = threading.Lock()
+latest_frame: bytes | None = None
+# -----------------------------------------
 
 # --- DECORATOR TO PROTECT ROUTES ---
 def login_required(f):
@@ -66,6 +72,73 @@ def logout():
 def index():
     """Renders the main dashboard page."""
     return render_template('index.html')
+
+
+@app.route('/live')
+@login_required
+def live_view():
+    """Renders a simple page that shows the live MJPEG stream."""
+    return render_template('live.html')
+
+
+@app.route('/camera/frame', methods=['POST'])
+def camera_frame():
+    """Endpoint for the Raspberry Pi to POST a JPEG frame.
+
+    Accepts either multipart form with key 'frame' or raw JPEG bytes in the request body.
+    Stores the latest frame in a thread-safe buffer for the MJPEG stream.
+    Returns 200 on success.
+    """
+    global latest_frame
+
+    # Try form-file first
+    if 'frame' in request.files:
+        file = request.files['frame']
+        frame_bytes = file.read()
+    else:
+        # Fall back to raw body (useful for curl/ffmpeg piping)
+        frame_bytes = request.get_data()
+
+    if not frame_bytes:
+        return ('No frame received', 400)
+
+    # Very light validation: ensure bytes look like a JPEG
+    if not (frame_bytes.startswith(b'\xff\xd8') and frame_bytes.endswith(b'\xff\xd9')):
+        # still accept — some encoders may stream in fragments; but warn in logs
+        app.logger.debug('Received frame does not look like JPEG (len=%d)', len(frame_bytes))
+
+    with frame_lock:
+        latest_frame = frame_bytes
+
+    return ('OK', 200)
+
+
+def _mjpeg_generator():
+    """Generator that yields multipart MJPEG frames from the latest_frame buffer."""
+    global latest_frame
+    boundary = b'frame'
+    while True:
+        with frame_lock:
+            frame = latest_frame
+
+        if frame:
+            yield (b'--' + boundary + b'\r\n'
+                   b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
+        else:
+            # When no frame yet, yield a tiny sleep to keep connection alive
+            time.sleep(0.1)
+        # small delay to avoid tight-looping
+        time.sleep(0.03)
+
+
+@app.route('/camera/stream')
+@login_required
+def camera_stream():
+    """Serves the MJPEG stream to logged-in admin users.
+
+    Browser clients can embed <img src="/camera/stream"> to view the live feed.
+    """
+    return Response(_mjpeg_generator(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
 @app.route('/upload', methods=['GET', 'POST'])
 @login_required

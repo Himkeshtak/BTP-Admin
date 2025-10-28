@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center">
+    <h2 class="mb-3">Live Camera Feed</h2>
+    <p class="lead">Below is the live feed sent from your Raspberry Pi. Make sure the Pi posts JPEG frames to <code>/camera/frame</code>.</p>
+    <div class="d-flex justify-content-center">
+        <img id="liveStream" src="{{ url_for('camera_stream') }}" alt="Live Camera Stream" style="max-width:100%;height:auto;border:1px solid #ddd;"/>
+    </div>
+    <p class="mt-3"><small>Tip: To stream from the Pi you can POST JPEG frames to <code>/camera/frame</code> as multipart-form or raw bytes.</small></p>
+</div>
+{% endblock %}
